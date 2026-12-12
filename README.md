@@ -8,7 +8,7 @@
 <h1 align="center">BTS Plugin Marketplace</h1>
 
 <p align="center">
-  Plugins and skills for BTS teams that build with Claude Code and other AI agents.
+  Design skills for BTS teams using Claude Desktop, Claude Code, Codex and Cursor.
 </p>
 
 <p align="center">
@@ -19,7 +19,7 @@
 
 <!-- project-info:start -->
 ## Project Info
-- **What:** A Claude Code plugin marketplace. Each plugin is a set of agent skills.
+- **What:** A plugin marketplace for Claude Desktop and Claude Code, with portable project skills for Claude Code, Codex and Cursor.
 - **Why:** Give BTS teams one place to install, pin and update the skills they use.
 - **For:** BTS designers and developers who work with AI agents
 - **By:** Joshua Duffill
@@ -34,6 +34,21 @@
 ---
 
 ## Install
+
+### Claude Desktop · Chat and Cowork
+
+1. Choose **Plugins** in the left sidebar, then **Add → Add marketplace** at the top right.
+2. In **URL**, paste `BTS-USA/bts-plugin-marketplace` and select the matching repository.
+   Review the automatic sync setting, then choose **Sync**.
+3. Search for **Bts design**, open the plugin and choose **Add**. If it says **Added**, you are ready.
+4. Choose **New**, then **Chat** or **Cowork**. Type `/bts-design` and select `ui-animation` from the menu.
+   In Chat, attach a screenshot and ask for a reduced-motion alternative. In Cowork, choose **Project or folder**
+   and ask for a motion checklist that leaves the source files unchanged.
+
+Chat works well with attached examples. In Cowork, give Claude access to the project folder for file tasks.
+Available tools determine which images, scripts and browser checks a session can run. Chat skips plugin hooks.
+See [Claude’s plugin guide](https://support.claude.com/en/articles/13837440-use-plugins-in-claude) for
+installation options and organization settings.
 
 ### Claude Code
 
@@ -52,13 +67,50 @@ Claude Code 2.1.275 and later can do the two steps in one line:
 
 ### Other agents
 
-A skill is a folder with a `SKILL.md` file. Codex CLI, Gemini CLI, Cursor and other agents that support
-Agent Skills can read the same folder. Copy the skill folder into the skills directory of your agent.
+Use the [portable installer](tools/install_bts_design.py) for project skills in Claude Code, Codex or Cursor.
+It uses Python 3.9+ and the local marketplace checkout. The installer copies the selected folders, including
+their licences, scripts and reference files. It never runs those scripts or modifies your global settings.
+
+Run these commands from the **simulation project root**. Skip the clone if you already have the marketplace
+next to your sim. On Windows, replace `python3` with `py -3` if needed.
 
 ```bash
-git clone https://github.com/BTS-USA/bts-plugin-marketplace.git
-cp -r bts-plugin-marketplace/plugins/bts-design/skills/logo-design ~/.claude/skills/logo-design
+git clone https://github.com/BTS-USA/bts-plugin-marketplace.git ../bts-plugin-marketplace
+python3 ../bts-plugin-marketplace/tools/install_bts_design.py --agent codex
 ```
+
+Choose one target for the project. Each uses the same skill files.
+
+| Agent | Installer flag | Project directory |
+| --- | --- | --- |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `--agent claude` | `.claude/skills/` |
+| [Codex](https://developers.openai.com/codex/skills/) | `--agent codex` | `.agents/skills/` |
+| [Cursor](https://cursor.com/docs/context/skills) | `--agent cursor` | `.cursor/skills/` |
+
+The default includes all 13 design skills. To install a subset, append the names from the skills’ frontmatter.
+If you downloaded the installer separately, pass the location of your checkout with `--source`.
+
+```bash
+python3 install_bts_design.py --source ../bts-plugin-marketplace --agent cursor redesign-existing-projects web-design-guidelines
+```
+
+Use `--project path/to/sim` to target a different existing project. Repeating an install leaves identical
+copies alone. If a folder differs, the installer stops before adding anything. Review and back up your
+changes before replacing an older copy.
+
+Open a fresh agent session in the sim. Try a read-only request such as “Use redesign-existing-projects to
+audit the current cover. Recommend three changes and leave the files untouched.” If the skill is missing
+from the picker, ask the agent to read the installed `<project directory>/redesign-existing-projects/SKILL.md`.
+
+**What changes in a project copy**
+
+- The folder matches the skill name. The three aliases are `taste-skill` → `design-taste-frontend`,
+  `redesign-skill` → `redesign-existing-projects` and `image-to-code-skill` → `image-to-code`.
+- Project copies use shared frontmatter and agent-neutral instructions. Claude Code users can choose the
+  native plugin above for namespaced commands and hooks. With project copies, run the browser checks in
+  `design-taste-frontend` manually and request `review-animations` explicitly.
+- Image generation requires an image tool. Browser, Python and media dependencies vary by skill.
+  Check the **Needs** column below before running the relevant scripts.
 
 ---
 
@@ -101,7 +153,8 @@ plugins/
       ...                           13 skills in all
 sources.json                        where each vendored skill comes from
 tools/vendor_skill.py               copies the skills in sources.json from their upstream repos
-tests/test_marketplace.py           checks that the files above agree
+tools/install_bts_design.py         installs portable project copies for one agent
+tests/                              checks the marketplace and the project installer
 docs/brand/                         BTS logos for this README
 ```
 
@@ -195,8 +248,10 @@ python tools/vendor_skill.py taste-skill     # one skill
 python tools/vendor_skill.py                 # all the skills in sources.json
 ```
 
-The script replaces the folder with the upstream folder at `ref`. Read the diff before you commit. Local edits
-to a vendored skill do not survive an update.
+The script imports the upstream folder at `ref` and reapplies BTS guidance about available tools in
+the relevant `bts-design` skills. The source commit and tree in `sources.json` still identify the upstream
+content. Keep repeatable guidance changes in `tools/install_bts_design.py` so they survive a refresh.
+Read the diff before you commit.
 
 ---
 
@@ -211,13 +266,16 @@ The tests make sure that:
 
 - each folder in `plugins/` is in `marketplace.json` and has a manifest,
 - each skill has a `SKILL.md` file with `name` and `description`,
-- each entry in `sources.json` has a vendored folder, a commit and a licence file.
+- each entry in `sources.json` has a vendored folder, a commit and a licence file,
+- portable copies preserve the scripts, assets and licences for each agent and protect local edits.
 
 ---
 
 ## Credits and licences
 
-The skills in this marketplace are the work of their authors. BTS collects them here and does not change them.
+The upstream skills are the work of their authors. BTS identifies its adaptations in each modified
+`SKILL.md`. Native plugins retain upstream triggers, hooks, scripts and licences. The optional project
+installer keeps the scripts and licences while adapting the instructions and frontmatter for each agent.
 
 - **logo-design** is by [kaankiziltug](https://github.com/kaankiziltug). This repo started as a fork of
   [logo-design-skill](https://github.com/kaankiziltug/logo-design-skill).

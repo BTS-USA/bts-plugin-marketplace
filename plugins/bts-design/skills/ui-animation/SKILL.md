@@ -24,9 +24,11 @@ od:
   source-commit: 5a781a88ed60c1033767b6b6a966887cd93dd912
 ---
 
+> BTS adapted this plugin copy for agents with different tools. Only recording measurements need FFmpeg and the Python dependencies. Without those tools, review the motion and label any timing estimates.
+
 # UI Animation
 
-## Open Design execution context
+## Project context
 
 Use this as a functional helper on the user's current interface or accepted
 brief. Keep the host's task route, current stage, tool availability, and output
@@ -222,7 +224,7 @@ Resolve every `scripts/` command below relative to the installed skill directory
 
 **Dependencies:** Check for `ffmpeg` / `ffprobe` and a Python environment with
 `opencv-python`, `numpy`, and `scipy` before running the measurement scripts.
-Do not assume these are installed by Open Design. Reuse an available isolated
+Do not assume these are already installed. Reuse an available isolated
 Python environment; any dependency setup must respect the host's authorization.
 If only ffmpeg is available, extract frames and label the analysis as a visual
 estimate. If media inspection is unavailable, state the missing capability;

@@ -19,6 +19,8 @@ hooks:
           timeout: 600
 ---
 
+> BTS adapted this plugin copy for agents with different tools. The browser checks need Node 22+ and Chrome, Edge or Chromium. Run the manual gate when available. A supported stop hook also runs it at the end. With screenshots alone, give a visual review and identify the untested checks.
+
 # tasteskill 2.5
 
 Build the website a good company would ship: it says plainly what is sold, shows the real thing on
@@ -276,8 +278,7 @@ Read `copy.md`, `copy-voice.md`, `system.md`, `layout-v4.md` and `sections.md` i
    ```
 
    Fix what it lists and run it again until its last line is `GATE: PASS` or `GATE: OPEN`, three
-   rounds at most (in Claude Code it also runs when you finish; a stop before your first gate run is
-   no round, and to ask the user something after a block, just stop again). When the user tells you
+   rounds at most. When the user tells you
    to stop, or to ship the page as it is, run `gate.mjs --done "<what they said>"` (`GATE: DONE`)
    and report the open FAILs.
    `GATE: SETUP` (no page yet, a framework's source shell, a page that is not local): arm what a

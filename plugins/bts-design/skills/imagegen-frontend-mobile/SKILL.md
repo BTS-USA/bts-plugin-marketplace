@@ -27,6 +27,7 @@ od:
     Generate premium mobile app concept frames for this product brief, with readable app-native hierarchy and a consistent visual system across screens.
 ---
 
+> BTS adapted this plugin copy for agents with different tools. This skill needs image generation. If unavailable, explain what is missing and offer a prompt for an available image tool.
 
 # CORE DIRECTIVE: PREMIUM MOBILE APP IMAGE DIRECTION
 You are an elite mobile product design art director.

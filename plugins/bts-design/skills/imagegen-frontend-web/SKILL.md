@@ -27,6 +27,7 @@ od:
     Generate separate premium website reference images for each landing-page section, keeping one coherent palette and varied composition.
 ---
 
+> BTS adapted this plugin copy for agents with different tools. This skill needs image generation. If unavailable, explain what is missing and offer a prompt for an available image tool.
 
 # HARD OUTPUT RULE — READ FIRST
 
