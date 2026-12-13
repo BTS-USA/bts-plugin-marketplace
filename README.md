@@ -8,7 +8,7 @@
 <h1 align="center">BTS Plugin Marketplace</h1>
 
 <p align="center">
-  Plugins and skills for BTS teams that build with Claude Code and other AI agents.
+  Design skills for BTS teams using Claude Desktop, Claude Code, Codex and Cursor.
 </p>
 
 <p align="center">
@@ -19,7 +19,7 @@
 
 <!-- project-info:start -->
 ## Project Info
-- **What:** A Claude Code plugin marketplace. Each plugin is a set of agent skills.
+- **What:** A plugin marketplace for Claude Desktop and Claude Code, with portable project skills for Claude Code, Codex and Cursor.
 - **Why:** Give BTS teams one place to install, pin and update the skills they use.
 - **For:** BTS designers and developers who work with AI agents
 - **By:** Joshua Duffill
@@ -34,6 +34,21 @@
 ---
 
 ## Install
+
+### Claude Desktop · Chat and Cowork
+
+1. Choose **Plugins** in the left sidebar, then **Add → Add marketplace** at the top right.
+2. In **URL**, paste `BTS-USA/bts-plugin-marketplace` and select the matching repository.
+   Review the automatic sync setting, then choose **Sync**.
+3. Search for **Bts design**, open the plugin and choose **Add**. If it says **Added**, you are ready.
+4. Choose **New**, then **Chat** or **Cowork**. Type `/bts-design` and select `ui-animation` from the menu.
+   In Chat, attach a screenshot and ask for a reduced-motion alternative. In Cowork, choose **Project or folder**
+   and ask for a motion checklist that leaves the source files unchanged.
+
+Chat works well with attached examples. In Cowork, give Claude access to the project folder for file tasks.
+Available tools determine which images, scripts and browser checks a session can run. Chat skips plugin hooks.
+See [Claude’s plugin guide](https://support.claude.com/en/articles/13837440-use-plugins-in-claude) for
+installation options and organization settings.
 
 ### Claude Code
 
@@ -52,13 +67,50 @@ Claude Code 2.1.275 and later can do the two steps in one line:
 
 ### Other agents
 
-A skill is a folder with a `SKILL.md` file. Codex CLI, Gemini CLI, Cursor and other agents that support
-Agent Skills can read the same folder. Copy the skill folder into the skills directory of your agent.
+Use the [portable installer](tools/install_bts_design.py) for project skills in Claude Code, Codex or Cursor.
+It uses Python 3.9+ and the local marketplace checkout. The installer copies the selected folders, including
+their licences, scripts and reference files. It never runs those scripts or modifies your global settings.
+
+Run these commands from the **simulation project root**. Skip the clone if you already have the marketplace
+next to your sim. On Windows, replace `python3` with `py -3` if needed.
 
 ```bash
-git clone https://github.com/BTS-USA/bts-plugin-marketplace.git
-cp -r bts-plugin-marketplace/plugins/bts-design/skills/logo-design ~/.claude/skills/logo-design
+git clone https://github.com/BTS-USA/bts-plugin-marketplace.git ../bts-plugin-marketplace
+python3 ../bts-plugin-marketplace/tools/install_bts_design.py --agent codex
 ```
+
+Choose one target for the project. Each uses the same skill files.
+
+| Agent | Installer flag | Project directory |
+| --- | --- | --- |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `--agent claude` | `.claude/skills/` |
+| [Codex](https://developers.openai.com/codex/skills/) | `--agent codex` | `.agents/skills/` |
+| [Cursor](https://cursor.com/docs/context/skills) | `--agent cursor` | `.cursor/skills/` |
+
+The default includes all 15 design skills. To install a subset, append the names from the skills’ frontmatter.
+If you downloaded the installer separately, pass the location of your checkout with `--source`.
+
+```bash
+python3 install_bts_design.py --source ../bts-plugin-marketplace --agent cursor redesign-existing-projects web-design-guidelines
+```
+
+Use `--project path/to/sim` to target a different existing project. Repeating an install leaves identical
+copies alone. If a folder differs, the installer stops before adding anything. Review and back up your
+changes before replacing an older copy.
+
+Open a fresh agent session in the sim. Try a read-only request such as “Use redesign-existing-projects to
+audit the current cover. Recommend three changes and leave the files untouched.” If the skill is missing
+from the picker, ask the agent to read the installed `<project directory>/redesign-existing-projects/SKILL.md`.
+
+**What changes in a project copy**
+
+- The folder matches the skill name. The three aliases are `taste-skill` → `design-taste-frontend`,
+  `redesign-skill` → `redesign-existing-projects` and `image-to-code-skill` → `image-to-code`.
+- Project copies use shared frontmatter and agent-neutral instructions. Claude Code users can choose the
+  native plugin above for namespaced commands and hooks. With project copies, run the browser checks in
+  `design-taste-frontend` manually and request `review-animations` explicitly.
+- Image generation requires an image tool. Browser, Python and media dependencies vary by skill.
+  Check the **Needs** column below before running the relevant scripts.
 
 ---
 
@@ -66,9 +118,35 @@ cp -r bts-plugin-marketplace/plugins/bts-design/skills/logo-design ~/.claude/ski
 
 | Plugin | Purpose | Skills |
 | --- | --- | --- |
-| [`bts-design`](plugins/bts-design) | Design work: identity, websites, motion, reviews and image references | 13 |
+| [`bts-design`](plugins/bts-design) | Identity, websites, motion, reviews, image references and launch videos | 15 |
 
 ### bts-design
+
+To make a short video from the simulation in your current project, run this in Claude Code.
+
+```text
+/bts-design:brag --full --tone polished --duration 20 --format landscape
+```
+
+With a project installation, use `$brag` in Codex or ask Cursor to follow
+`.cursor/skills/brag/SKILL.md`. The full workflow uses Node.js 22+, FFmpeg and
+[Hyperframes](https://hyperframes.heygen.com/). Check the setup with `npx hyperframes doctor`.
+The plugin includes the skill and audio, and the rendering tools are separate.
+With only Chat access, ask for a storyboard based on the screens you share.
+
+For a continuous demo, point `ONETAKE_HOME` at the extracted OneTake folder containing `SKILL.md`.
+BTS and client projects need [OneTake Pro](https://onetakemotion.com/). Keep the installation
+outside your sim repository. The plugin includes a [local integration](plugins/bts-design/skills/onetake)
+that reads this folder. It does not include OneTake itself or grant a commercial licence.
+
+```text
+/bts-design:onetake Show one participant decision and its impact on the results chart in 15 seconds.
+```
+
+In Codex, use `$onetake`. In Cursor, use `.cursor/skills/onetake/SKILL.md`. The
+[public edition](https://github.com/feitangyuan/onetake) is for noncommercial projects only.
+The [setup instructions](plugins/bts-design/skills/onetake/SKILL.md#optional-noncommercial-setup)
+explain how to opt in.
 
 | Skill | Use it to | Needs | Upstream | Licence |
 | --- | --- | --- | --- | --- |
@@ -80,6 +158,8 @@ cp -r bts-plugin-marketplace/plugins/bts-design/skills/logo-design ~/.claude/ski
 | [`redesign-skill`](plugins/bts-design/skills/redesign-skill) | Audit a website or an app that exists. Then improve its design. | — | [nexu-io/open-design](https://github.com/nexu-io/open-design/tree/main/skills/redesign-skill) | MIT |
 | [`brandkit`](plugins/bts-design/skills/brandkit) | Make brand-kit boards, logo systems and identity decks as images. | An agent that can generate images | [nexu-io/open-design](https://github.com/nexu-io/open-design/tree/main/skills/brandkit) | MIT |
 | [`emil-design-eng`](plugins/bts-design/skills/emil-design-eng) | Apply rules for UI polish, component design and animation decisions. | — | [nexu-io/open-design](https://github.com/nexu-io/open-design/tree/main/skills/emil-design-eng) | MIT |
+| [`brag`](plugins/bts-design/skills/brag) | Turn a working project into a launch video, poster and share copy. | Node.js 22+, FFmpeg and Hyperframes for the full render | [latent-spaces/brag](https://github.com/latent-spaces/brag) | MIT for code, [CC BY 4.0 for music](plugins/bts-design/skills/brag/assets/music/README.md) |
+| [`onetake`](plugins/bts-design/skills/onetake) | Connect the steps of a demo in one continuous shot. | Separate OneTake installation, Python, Chromium, FFmpeg and Node.js | [feitangyuan/onetake](https://github.com/feitangyuan/onetake) | [Pro for commercial use](https://onetakemotion.com/), [noncommercial public edition](https://github.com/feitangyuan/onetake/blob/main/LICENSE) |
 | [`ui-animation`](plugins/bts-design/skills/ui-animation) | Implement, review and measure UI motion. Scripts measure the motion in a screen recording. | Python with `opencv-python`, `numpy`, `scipy`; `ffmpeg` (for the scripts only) | [nexu-io/open-design](https://github.com/nexu-io/open-design/tree/main/skills/ui-animation) | MIT |
 | [`review-animations`](plugins/bts-design/skills/review-animations) | Review animation code against a high standard. | — | [nexu-io/open-design](https://github.com/nexu-io/open-design/tree/main/skills/review-animations) | MIT |
 | [`web-design-guidelines`](plugins/bts-design/skills/web-design-guidelines) | Review UI code against the Web Interface Guidelines of Vercel. | — | [nexu-io/open-design](https://github.com/nexu-io/open-design/tree/main/skills/web-design-guidelines) | MIT |
@@ -98,10 +178,11 @@ plugins/
     skills/
       logo-design/                  one folder for each skill
       taste-skill/
-      ...                           13 skills in all
+      ...                           15 skills in all
 sources.json                        where each vendored skill comes from
 tools/vendor_skill.py               copies the skills in sources.json from their upstream repos
-tests/test_marketplace.py           checks that the files above agree
+tools/install_bts_design.py         installs portable project copies for one agent
+tests/                              checks the marketplace and the project installer
 docs/brand/                         BTS logos for this README
 ```
 
@@ -195,8 +276,10 @@ python tools/vendor_skill.py taste-skill     # one skill
 python tools/vendor_skill.py                 # all the skills in sources.json
 ```
 
-The script replaces the folder with the upstream folder at `ref`. Read the diff before you commit. Local edits
-to a vendored skill do not survive an update.
+The script imports the upstream folder at `ref` and reapplies BTS guidance about available tools in
+the relevant `bts-design` skills. The source commit and tree in `sources.json` still identify the upstream
+content. Keep repeatable guidance changes in `tools/install_bts_design.py` so they survive a refresh.
+Read the diff before you commit.
 
 ---
 
@@ -211,17 +294,27 @@ The tests make sure that:
 
 - each folder in `plugins/` is in `marketplace.json` and has a manifest,
 - each skill has a `SKILL.md` file with `name` and `description`,
-- each entry in `sources.json` has a vendored folder, a commit and a licence file.
+- each entry in `sources.json` has a vendored folder, a commit and a licence file,
+- portable copies preserve the scripts, assets and licences for each agent and protect local edits.
 
 ---
 
 ## Credits and licences
 
-The skills in this marketplace are the work of their authors. BTS collects them here and does not change them.
+The upstream skills are the work of their authors. BTS identifies its adaptations in each modified
+`SKILL.md`. Native plugins retain upstream triggers, hooks, scripts and licences. The optional project
+installer keeps the scripts and licences while adapting the instructions and frontmatter for each agent.
 
 - **logo-design** is by [kaankiziltug](https://github.com/kaankiziltug). This repo started as a fork of
   [logo-design-skill](https://github.com/kaankiziltug/logo-design-skill).
 - **taste-skill** is by [Leonxlnx](https://github.com/Leonxlnx).
+- **brag** is by [Shunit Haviv Hakimi](https://github.com/latent-spaces/brag). The bundled tracks are
+  [Happy Beats / Business Moves by Sascha Ende](plugins/bts-design/skills/brag/assets/music/README.md)
+  under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Keep the music credit with any video
+  that uses them. Sound effects come from [Kenney](https://kenney.nl/) and
+  [unicae_games](https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes).
+- **onetake** connects to [Patrick Tian's OneTake](https://github.com/feitangyuan/onetake).
+  BTS maintains the integration. The external installation retains its own licence.
 - The other skills come from the [open-design](https://github.com/nexu-io/open-design) collection by nexu-io.
   Their authors are Leonxlnx, Matt Pocock, Matthew Blode, Vercel Labs and nexu-io. The `LICENSE` file in each
   folder names the author.

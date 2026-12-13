@@ -14,6 +14,8 @@ od:
   scenario: engineering
 ---
 
+> BTS adapted this plugin copy for agents with different tools. Use Python and python-pptx for the full audit. With slide images alone, report visible differences and identify the checks that still need the source files.
+
 # PPTX ↔ HTML Fidelity Audit
 
 A repeatable workflow for catching the ways a `python-pptx` export silently drifts from its HTML source — and fixing them with a layout discipline that prevents the same regressions on the next pass.

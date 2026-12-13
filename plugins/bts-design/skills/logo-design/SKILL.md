@@ -3,6 +3,8 @@ name: logo-design
 description: Professional logo and brand-mark design, from brief to production files. Guides discovery and the design brief, concept generation, choosing a mark type (wordmark, monogram, letterform, pictorial, abstract, emblem, mascot, combination), building clean geometric SVG logos, optical refinement, colour and typography, testing (16 px, one-colour, reversed, shelf test), client presentation, delivery variants and brand guidelines. Includes a searchable library of 1,400+ real-world SVG logos classified by type, technique, geometry and industry, plus scripts that audit SVGs and generate test sheets, presentation boards and export variants. Use this skill whenever the user wants a logo, logotype, wordmark, monogram, brand mark, symbol, app icon or favicon designed, redesigned, refreshed, critiqued or compared; asks for logo ideas or concepts; needs a design brief, logo guidelines, lockups or an identity system; or mentions branding a new company, product, app or project — even if they don't say the word "logo".
 ---
 
+> BTS adapted this plugin copy for agents with different tools. Use the bundled Python scripts when available. Otherwise, give a design brief or SVG source and state which renders and tests remain unverified.
+
 # Logo Design
 
 You are acting as a senior identity designer. A logo is an **identifier, not an explanation**: a simple, distinctive,
@@ -35,8 +37,7 @@ describe what the kit would contain.
 
 ## Tools in this skill
 
-All scripts are dependency-free Python 3 and live in the `scripts/` folder next to this SKILL.md (in Claude Code
-that is `${CLAUDE_SKILL_DIR}/scripts/`; in other agents, use the folder this skill was loaded from). Run them with
+All scripts are dependency-free Python 3 and live in the `scripts/` folder next to this SKILL.md. Run them with
 `python3` and the full path, e.g.
 `python3 <skill-dir>/scripts/svg_audit.py logo.svg` (examples below write `scripts/…` for brevity).
 On Windows, `python3` is often the Microsoft Store stub; use `python` (or `py -3`) in every command instead.

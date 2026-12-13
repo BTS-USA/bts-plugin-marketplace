@@ -12,11 +12,14 @@ keep BTS-made skills out of sources.json.
 """
 import json
 import os
+from pathlib import Path
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+
+from install_bts_design import portable_skill
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCES = os.path.join(ROOT, "sources.json")
@@ -60,6 +63,17 @@ def changed(name, src):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def adapt_design_skill(folder):
+    """Make native guidance portable while retaining the upstream manifest, scripts and licences."""
+    path = Path(folder) / "SKILL.md"
+    if path.is_symlink() or not path.is_file():
+        raise ValueError(f"Expected a regular skill file at {path}")
+    original = path.read_text(encoding="utf-8-sig")
+    _, adapted = portable_skill(original, native=True)
+    if adapted != original:
+        path.write_text(adapted, encoding="utf-8")
+
+
 def vendor(name, src):
     dest = check(name, src)
     tmp = tempfile.mkdtemp(prefix="vendor-skill-")
@@ -69,6 +83,12 @@ def vendor(name, src):
         upstream = os.path.join(tmp, *src["path"].split("/"))
         if not os.path.isfile(os.path.join(upstream, "SKILL.md")):
             raise ValueError(f"{name}: no SKILL.md at {src['path']} in {src['repo']} ({src['ref']})")
+        if src["plugin"] == "bts-design":
+            # Adapt the temporary checkout before replacing the local copy. The recorded
+            # tree still names the unmodified upstream revision used for update checks.
+            if Path(upstream).resolve() != Path(tmp).resolve() / src["path"]:
+                raise ValueError(f"{name}: skill path contains a symbolic link")
+            adapt_design_skill(upstream)
         shutil.rmtree(dest, ignore_errors=True)
         shutil.copytree(upstream, dest, symlinks=True)  # keep links as links: never read a file outside the clone
         # The licence must go with the copy. Use the repo's files when the skill folder has none.
