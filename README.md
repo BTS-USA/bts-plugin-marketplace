@@ -87,7 +87,7 @@ Choose one target for the project. Each uses the same skill files.
 | [Codex](https://developers.openai.com/codex/skills/) | `--agent codex` | `.agents/skills/` |
 | [Cursor](https://cursor.com/docs/context/skills) | `--agent cursor` | `.cursor/skills/` |
 
-The default includes all 14 design skills. To install a subset, append the names from the skills’ frontmatter.
+The default includes all 15 design skills. To install a subset, append the names from the skills’ frontmatter.
 If you downloaded the installer separately, pass the location of your checkout with `--source`.
 
 ```bash
@@ -118,7 +118,7 @@ from the picker, ask the agent to read the installed `<project directory>/redesi
 
 | Plugin | Purpose | Skills |
 | --- | --- | --- |
-| [`bts-design`](plugins/bts-design) | Identity, websites, motion, reviews, image references and launch videos | 14 |
+| [`bts-design`](plugins/bts-design) | Identity, websites, motion, reviews, image references and launch videos | 15 |
 
 ### bts-design
 
@@ -134,6 +134,20 @@ With a project installation, use `$brag` in Codex or ask Cursor to follow
 The plugin includes the skill and audio, and the rendering tools are separate.
 With only Chat access, ask for a storyboard based on the screens you share.
 
+For a continuous demo, point `ONETAKE_HOME` at the extracted OneTake folder containing `SKILL.md`.
+BTS and client projects need [OneTake Pro](https://onetakemotion.com/). Keep the installation
+outside your sim repository. The plugin includes a [local integration](plugins/bts-design/skills/onetake)
+that reads this folder. It does not include OneTake itself or grant a commercial licence.
+
+```text
+/bts-design:onetake Show one participant decision and its impact on the results chart in 15 seconds.
+```
+
+In Codex, use `$onetake`. In Cursor, use `.cursor/skills/onetake/SKILL.md`. The
+[public edition](https://github.com/feitangyuan/onetake) is for noncommercial projects only.
+The [setup instructions](plugins/bts-design/skills/onetake/SKILL.md#optional-noncommercial-setup)
+explain how to opt in.
+
 | Skill | Use it to | Needs | Upstream | Licence |
 | --- | --- | --- | --- | --- |
 | [`logo-design`](plugins/bts-design/skills/logo-design) | Design, review and deliver a logo. The skill covers the brief, the concepts, SVG construction, tests, a presentation board and brand guidelines. It includes a library of 1,400+ reference logos. | Python 3.9+ | [kaankiziltug/logo-design-skill](https://github.com/kaankiziltug/logo-design-skill) | MIT |
@@ -145,6 +159,7 @@ With only Chat access, ask for a storyboard based on the screens you share.
 | [`brandkit`](plugins/bts-design/skills/brandkit) | Make brand-kit boards, logo systems and identity decks as images. | An agent that can generate images | [nexu-io/open-design](https://github.com/nexu-io/open-design/tree/main/skills/brandkit) | MIT |
 | [`emil-design-eng`](plugins/bts-design/skills/emil-design-eng) | Apply rules for UI polish, component design and animation decisions. | — | [nexu-io/open-design](https://github.com/nexu-io/open-design/tree/main/skills/emil-design-eng) | MIT |
 | [`brag`](plugins/bts-design/skills/brag) | Turn a working project into a launch video, poster and share copy. | Node.js 22+, FFmpeg and Hyperframes for the full render | [latent-spaces/brag](https://github.com/latent-spaces/brag) | MIT for code, [CC BY 4.0 for music](plugins/bts-design/skills/brag/assets/music/README.md) |
+| [`onetake`](plugins/bts-design/skills/onetake) | Connect the steps of a demo in one continuous shot. | Separate OneTake installation, Python, Chromium, FFmpeg and Node.js | [feitangyuan/onetake](https://github.com/feitangyuan/onetake) | [Pro for commercial use](https://onetakemotion.com/), [noncommercial public edition](https://github.com/feitangyuan/onetake/blob/main/LICENSE) |
 | [`ui-animation`](plugins/bts-design/skills/ui-animation) | Implement, review and measure UI motion. Scripts measure the motion in a screen recording. | Python with `opencv-python`, `numpy`, `scipy`; `ffmpeg` (for the scripts only) | [nexu-io/open-design](https://github.com/nexu-io/open-design/tree/main/skills/ui-animation) | MIT |
 | [`review-animations`](plugins/bts-design/skills/review-animations) | Review animation code against a high standard. | — | [nexu-io/open-design](https://github.com/nexu-io/open-design/tree/main/skills/review-animations) | MIT |
 | [`web-design-guidelines`](plugins/bts-design/skills/web-design-guidelines) | Review UI code against the Web Interface Guidelines of Vercel. | — | [nexu-io/open-design](https://github.com/nexu-io/open-design/tree/main/skills/web-design-guidelines) | MIT |
@@ -163,7 +178,7 @@ plugins/
     skills/
       logo-design/                  one folder for each skill
       taste-skill/
-      ...                           14 skills in all
+      ...                           15 skills in all
 sources.json                        where each vendored skill comes from
 tools/vendor_skill.py               copies the skills in sources.json from their upstream repos
 tools/install_bts_design.py         installs portable project copies for one agent
@@ -298,6 +313,8 @@ installer keeps the scripts and licences while adapting the instructions and fro
   under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Keep the music credit with any video
   that uses them. Sound effects come from [Kenney](https://kenney.nl/) and
   [unicae_games](https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes).
+- **onetake** connects to [Patrick Tian's OneTake](https://github.com/feitangyuan/onetake).
+  BTS maintains the integration. The external installation retains its own licence.
 - The other skills come from the [open-design](https://github.com/nexu-io/open-design) collection by nexu-io.
   Their authors are Leonxlnx, Matt Pocock, Matthew Blode, Vercel Labs and nexu-io. The `LICENSE` file in each
   folder names the author.

@@ -2,6 +2,7 @@
 from contextlib import redirect_stdout
 import io
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -34,7 +35,7 @@ class PortableSkills(unittest.TestCase):
         for folder in SKILLS.iterdir():
             name, _ = installer.portable_skill((folder / "SKILL.md").read_text(encoding="utf-8"))
             expected[name] = folder
-        self.assertEqual(len(expected), 14)
+        self.assertEqual(len(expected), 15)
         self.assertEqual(expected["design-taste-frontend"].name, "taste-skill")
         self.assertEqual(expected["image-to-code"].name, "image-to-code-skill")
         self.assertEqual(expected["redesign-existing-projects"].name, "redesign-skill")
@@ -78,6 +79,37 @@ class PortableSkills(unittest.TestCase):
             self.assertTrue((brag / part).is_file(), part)
         self.assertTrue(any((brag / "assets/music").glob("*.mp3")))
         self.assertTrue(any((brag / "assets/sfx").rglob("*.ogg")))
+
+    def test_onetake_uses_a_separate_installation_and_requires_opt_in_for_public_files(self):
+        self.run_install("onetake")
+        bridge = self.target / "onetake"
+        self.assertFalse((bridge / "lib/motion.js").exists())
+        self.assertFalse((bridge / "scripts/render.py").exists())
+
+        def run(home, *args):
+            return subprocess.run(
+                [sys.executable, "-I", "-S", str(bridge / "scripts/resolve_onetake.py"), *args],
+                env={**os.environ, "ONETAKE_HOME": str(home)}, cwd=self.project, text=True, capture_output=True,
+            )
+
+        self.assertNotEqual(run("").returncode, 0)
+        self.assertNotEqual(run(bridge).returncode, 0)
+        external = self.project.parent / "OneTake test installation"
+        for name in ("SKILL.md", "lib/motion.js", "scripts/render.py", "scripts/verify_promo.py"):
+            file = external / name
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text("Test fixture only", encoding="utf-8")
+        (external / "SKILL.md").write_text(
+            "---\nname: onetake\n---\nThe free edition uses PolyForm Noncommercial.", encoding="utf-8",
+        )
+        self.assertEqual(run(external).stdout.strip(), str((external / "SKILL.md").resolve()))
+        (external / "LICENSE").write_text("PolyForm Noncommercial License 1.0.0", encoding="utf-8")
+        blocked = run(external)
+        self.assertNotEqual(blocked.returncode, 0)
+        self.assertIn("noncommercial", blocked.stderr)
+        allowed = run("", "--noncommercial", "--home", str(external))
+        self.assertEqual(allowed.returncode, 0, allowed.stderr)
+        self.assertEqual(allowed.stdout.strip(), str((external / "SKILL.md").resolve()))
 
     def test_plugin_retains_hooks_manual_flags_and_skill_metadata(self):
         for folder in SKILLS.iterdir():
