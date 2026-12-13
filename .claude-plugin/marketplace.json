@@ -11,9 +11,9 @@
     {
       "name": "bts-design",
       "source": "./plugins/bts-design",
-      "description": "Design skills for BTS work: logo and identity design, website art direction, and image references for web and mobile screens.",
+      "description": "Design logos, websites and mobile screens, review motion and turn working projects into short launch videos.",
       "category": "design",
-      "keywords": ["design", "logo", "branding", "frontend", "websites", "image-generation"]
+      "keywords": ["design", "logo", "branding", "frontend", "websites", "image-generation", "video", "brag"]
     }
   ]
 }

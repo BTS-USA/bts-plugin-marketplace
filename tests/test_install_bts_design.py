@@ -34,7 +34,7 @@ class PortableSkills(unittest.TestCase):
         for folder in SKILLS.iterdir():
             name, _ = installer.portable_skill((folder / "SKILL.md").read_text(encoding="utf-8"))
             expected[name] = folder
-        self.assertEqual(len(expected), 13)
+        self.assertEqual(len(expected), 14)
         self.assertEqual(expected["design-taste-frontend"].name, "taste-skill")
         self.assertEqual(expected["image-to-code"].name, "image-to-code-skill")
         self.assertEqual(expected["redesign-existing-projects"].name, "redesign-skill")
@@ -59,6 +59,25 @@ class PortableSkills(unittest.TestCase):
         self.assertIn("manual gate", taste)
         self.assertIn("node <skill>/scripts/gate.mjs", taste)
         self.assertIn("image generation", (self.target / "image-to-code/SKILL.md").read_text(encoding="utf-8"))
+
+    def test_brag_installs_as_one_skill_with_its_rendering_resources(self):
+        folder = SKILLS / "brag"
+        native = (folder / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("/bts-design:brag", native)
+        self.assertIn("Installed  brag", self.run_install("brag"))
+        self.assertEqual(list(self.target.iterdir()), [self.target / "brag"])
+        brag = self.target / "brag"
+        text = (brag / "SKILL.md").read_text(encoding="utf-8")
+        self.assertNotIn("/bts-design:", text)
+        self.assertIn("name: brag\n", text)
+        self.assertIn("--full", text)
+        self.assertIn("Hyperframes", text)
+        self.assertIn("assets/music/README.md", text)
+        for part in ("slim.md", "references/step-3-compose.md", "assets/music/README.md",
+                     "scripts/analyze_music_cues.py", "assets/sfx/sfx-analysis.json"):
+            self.assertTrue((brag / part).is_file(), part)
+        self.assertTrue(any((brag / "assets/music").glob("*.mp3")))
+        self.assertTrue(any((brag / "assets/sfx").rglob("*.ogg")))
 
     def test_plugin_retains_hooks_manual_flags_and_skill_metadata(self):
         for folder in SKILLS.iterdir():

@@ -1,4 +1,12 @@
 {
+  "brag": {
+    "plugin": "bts-design",
+    "repo": "https://github.com/latent-spaces/brag",
+    "path": "skills/brag",
+    "ref": "main",
+    "sha": "06379432a9243c951dfcc051153be18d2d261044",
+    "tree": "44fe4f9e09c88eaef6862c4e1654231b60992c77"
+  },
   "brandkit": {
     "plugin": "bts-design",
     "repo": "https://github.com/nexu-io/open-design",

@@ -18,6 +18,9 @@ IMAGE_NOTE = ("This skill needs image generation. If unavailable, explain what i
               "and offer a prompt for an available image tool.")
 NATIVE_NOTICE = "> BTS adapted this plugin copy for agents with different tools."
 TOOL_NOTES = {
+    "brag": "The full workflow needs project access, Node.js 22+, FFmpeg and Hyperframes. "
+        "If rendering is unavailable, offer a storyboard and identify the missing tools. "
+        "When using bundled music, include the track credit from assets/music/README.md in the share copy.",
     "design-taste-frontend": "The browser checks need Node 22+ and Chrome, Edge or Chromium. "
         "Run the manual gate when available. A supported stop hook also runs it at the end. "
         "With screenshots alone, give a visual review and identify the untested checks.",
@@ -68,6 +71,16 @@ def portable_skill(text, *, native=False):
         body = body.replace("Has Codex avoided", "Have you avoided")
         body = re.sub(r"(?i) (?:in|inside) Codex\b(?!,)", "", body)
         body = re.sub(r"(?i)\b(?:in|inside) Codex, ([a-z])", lambda m: m[1].upper(), body)
+    elif name == "brag" and not native:
+        # Keep the optional slim workflow and its model selection in portable copies.
+        body = re.sub(r"Claude (?=Opus|Sonnet|Fable)", "", body)
+        body = re.sub(
+            r"(?m)^`<skill-dir>` is the directory containing .*",
+            "`<skill-dir>` is the folder containing this SKILL.md. Find the bundled "
+            "assets in `<skill-dir>/assets/` and scripts in `<skill-dir>/scripts/`.",
+            body,
+        )
+        notes.append(TOOL_NOTES[name])
     elif name == "design-taste-frontend":
         notes.append("Run the start and finish commands in this skill manually from the project "
                      "root. This installation has no automatic stop hook. Use the manual gate "
@@ -86,6 +99,8 @@ def portable_skill(text, *, native=False):
         if name == "image-to-code":
             header = header[:desc_field.start()] + "description: " + description + header[desc_field.end():]
         guidance = TOOL_NOTES.get(name, IMAGE_NOTE)
+        if name == "brag":
+            guidance = "Use `/bts-design:brag` for `/brag` in the examples below. " + guidance
         return name, f"{header}\n---\n\n{NATIVE_NOTICE} {guidance}\n\n{body}"
 
     if name in TOOL_NOTES:
